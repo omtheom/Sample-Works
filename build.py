@@ -2,7 +2,7 @@
 
   styles.css          -> the <style id="lc-styles"> line inside both blocks
   custom-block.html   -> index.html            (preview of the landing page, /sample)
-  reading-block.html  -> writing-sample.html   (preview of the writing sample, /writing-sample)
+  reading-block.html  -> writing-sample.html   (preview of the writing sample, /writing)
 
 Each block carries its own styles, so one paste per page is all GoHighLevel needs.
 The previews are the same blocks inside a plain page, so they are safe to paste too:

@@ -5,7 +5,7 @@ Two pages for GoHighLevel, one file each. Each file carries its own styles, so a
 | File | What it is | Where it goes in GoHighLevel |
 |------|------------|------------------------------|
 | `custom-block.html` | The landing page: nav, content, styles and the script (theme switch, menu, contents, the opening, the film player, the book, the ticks) | `/sample`: one **Custom Code** element. Paste the whole file. |
-| `reading-block.html` | The writing sample page, with its own styles | `/writing-sample`: one Custom Code element (see below). |
+| `reading-block.html` | The writing sample page, with its own styles | `/writing`: one Custom Code element (see below). |
 | `index.html`, `writing-sample.html` | Previews of the two blocks, made by `python3 build.py`. Each is its block inside a plain page, so pasting one in place of its block works the same. | Optional, as above. |
 | `styles.css` | The source of every style, both themes and the phone layout. `build.py` writes it into both blocks. | Not pasted. |
 | `build.py` | Writes the styles into the blocks and rebuilds the previews | Not used in GHL. |
@@ -95,10 +95,12 @@ The section's paragraph is told as a film: the screen holds in place while the s
 
 `reading-block.html` is a standalone reading page: the whole writing sample in one column, read by scrolling. The top bar holds only the logo (which goes to mapelfirm.com) and the theme switch; a contents sidebar on the left lists the two chapters and can be hidden with the ×. There are no other links or buttons. The theme a visitor picks carries over from the landing page.
 
-1. Create a new page in GoHighLevel with the path `/writing-sample`. Until it exists, the links to it from `/sample` open a missing page.
-2. Paste `reading-block.html` (or `writing-sample.html`) into a Custom Code element.
-3. Leave the page's Custom CSS empty, set the section's padding to 0, and publish.
+It lives at `/writing` (mapelfirm.com/writing). To update it:
 
-The landing page (at `/sample`) links to it from The Penmanship and from the open book.
+1. Open the `/writing` page in the editor.
+2. In its Custom Code element, select everything, delete it, and paste `reading-block.html` (or `writing-sample.html`).
+3. Open **Page Settings → Custom CSS** and delete everything in it, set the section's padding to 0, and publish.
+
+The landing page (at `/sample`) links to it from The Penmanship and from the open book. If the page ever moves, change the two `/writing` links in `custom-block.html` (search for `href="/writing"`).
 
 `python3 build.py` rebuilds both previews: `index.html` and `writing-sample.html`.

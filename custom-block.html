@@ -8,7 +8,7 @@
      from styles.css: to change a style, edit styles.css and run
      python3 build.py.
 
-     This page links to the writing sample at /writing-sample
+     This page links to the writing sample at /writing
      (reading-block.html). Change that path here if the page lives
      elsewhere.
      ============================================================ -->
@@ -181,7 +181,7 @@ window.LC_MEDIA = {
               <p>My uncle was very generous. Although he treated his children and us the same, there were difficulties. I won&rsquo;t say there were no difficulties. When you have eleven children in a small house, there are complications. He was very, very strict about prayers. He had a cane and if he caned you, it left a mark on your hand. Every morning before Fajr he would walk through and call our names. He would pass again on his way to the mosque and call them a second time. If you were not up, the next thing was kiboko. That is how he made sure we prayed. And he instilled in me the religious values I have carried my whole life.</p>
           </div>
         </div>
-        <p class="lc-read-more"><a href="/writing-sample">Read the full writing sample</a></p>
+        <p class="lc-read-more"><a href="/writing">Read the full writing sample</a></p>
       </section>
 
       <!-- 3. THE BOOK, as a hardcover you can turn and open -->
@@ -219,7 +219,7 @@ window.LC_MEDIA = {
           </div>
           <p class="lc-b3d-actions">
             <button class="lc-b3d-toggle" type="button" aria-expanded="false">Open the book</button>
-            <a class="lc-b3d-read" href="/writing-sample" hidden>Read a few of its pages</a>
+            <a class="lc-b3d-read" href="/writing" hidden>Read a few of its pages</a>
           </p>
         </div>
       </section>
@@ -474,8 +474,8 @@ window.LC_MEDIA = {
       carRide: '09-car-ride.mp4', interview: '05-interview.jpg', archiving: '10-archiving.mp4'
     };
     Object.keys(PREVIEW).forEach(function (k) { if (!MEDIA[k]) MEDIA[k] = 'media/' + PREVIEW[k]; });
-    Array.prototype.slice.call(document.querySelectorAll('a[href^="/writing-sample"]')).forEach(function (a) {
-      a.setAttribute('href', 'writing-sample.html' + a.getAttribute('href').slice(15));
+    Array.prototype.slice.call(document.querySelectorAll('a[href="/writing"], a[href^="/writing#"]')).forEach(function (a) {
+      a.setAttribute('href', 'writing-sample.html' + a.getAttribute('href').slice(8));
     });
   }
 
