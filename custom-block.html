@@ -1,8 +1,8 @@
 <!-- ============================================================
-     MAPEL FIRM — Family Legacy landing page
+     MAPEL FIRM: Family Legacy landing page
      HTML + JS block for GoHighLevel
      Paste this entire file into a Custom Code / Custom HTML element.
-     The matching CSS lives in styles.css — paste that into
+     The matching CSS lives in styles.css; paste that into
      Page Settings → Custom CSS first.
 
      This page links to the writing sample at /writing-sample
@@ -13,7 +13,7 @@
 <!-- Google Fonts (safe to leave here; GHL will dedupe if already loaded) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@500&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@500&family=Cormorant+Garamond:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
 
 <!-- ============================================================
      MEDIA LINKS
@@ -23,6 +23,11 @@
      ============================================================ -->
 <script>
 window.LC_MEDIA = {
+  heroFilm:  "",   // hero-scroll-film.mp4     The opening: the film that plays as visitors scroll
+  heroFirst: "",   // hero-first-frame.jpg     The opening: the film's first frame
+  heroLast:  "",   // hero-last-frame.jpg      The opening: the film's resting frame (phones see this)
+  trailer:   "",   // family-trailer-web.mp4   Watch the film (empty keeps the current trailer link)
+  trailerPoster: "", // trailer-thumbnail.jpg  Watch the film: the still before it plays
   softbox:   "",   // 06-crew-softbox.mp4      The Filmmaking
   operator:  "",   // 07-camera-operator.mp4   The Filmmaking
   focus:     "",   // 08-focus-ring.mp4        The Filmmaking
@@ -31,6 +36,8 @@ window.LC_MEDIA = {
   archiving: ""    // 10-archiving.mp4         The Preservation
 };
 </script>
+
+<a class="lc-skip" href="#main">Skip to content</a>
 
 <!-- NAVIGATION (same as mapelfirm.com, plus the theme switch) -->
 <nav id="siteNav">
@@ -68,14 +75,29 @@ window.LC_MEDIA = {
 
 <div class="lc-page" id="lcTop">
 
-  <!-- OPENING: the film's still fills the screen, with the title over it; play runs the film here -->
-  <section class="lc-hero lc-film" aria-labelledby="lcTitle">
-    <video playsinline preload="metadata" poster="https://assets.cdn.filesafe.space/O8TpO01I8Hm4a859zZMa/media/6aecaba942ff25478cd35e90.jpg" src="https://files.leadconnectorhq.com/file/6b183ec223d7e7372b4ccc2f/family-trailer-1.mp4"></video>
-    <div class="lc-hero-text">
-      <p class="lc-meta">Family Legacy Project</p>
-      <h1 class="lc-title" id="lcTitle">What To Expect</h1>
+  <!-- OPENING: a scroll film. On wide screens the empty-chair shot plays forward as
+       visitors scroll down and backward as they scroll up, and the page settles on the
+       chair, lit and waiting. Phones, upright tablets and reduced motion get a still of
+       the same scene. The film and its frames come from LC_MEDIA at the top. -->
+  <section class="lc-scrub" id="lcOpening" aria-labelledby="lcTitle">
+    <div class="lc-scrub-stage">
+      <div class="lc-scrub-still" aria-hidden="true"></div>
+      <video class="lc-scrub-video" muted playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
+      <div class="lc-scrub-scrim" aria-hidden="true"></div>
+      <div class="lc-band lc-band-title" data-band="0,0.4">
+        <p class="lc-meta">Family Legacy Project</p>
+        <h1 class="lc-title" id="lcTitle">What To Expect</h1>
+      </div>
+      <div class="lc-band lc-band-watch" data-band="0.48,1">
+        <button class="lc-watch" type="button" aria-haspopup="dialog" aria-controls="lcFilm">
+          <span class="lc-watch-disc" aria-hidden="true"><span></span></span>
+          <span class="lc-watch-label">Watch the film</span>
+        </button>
+      </div>
+      <svg class="lc-ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="126" style="stroke-dashoffset:var(--ld,126)"/></svg>
+      <span class="lc-scrub-cue" aria-hidden="true"></span>
     </div>
-    <button class="lc-play" type="button" aria-label="Watch the film"><span></span><em aria-hidden="true">Watch the film</em></button>
+    <noscript><style>.lc-scrub-still{background-image:url('https://assets.cdn.filesafe.space/O8TpO01I8Hm4a859zZMa/media/6acbe5a6bd6bb710ca4f72e5.png')}</style></noscript>
   </section>
 
   <div class="lc-layout">
@@ -98,7 +120,7 @@ window.LC_MEDIA = {
       </div>
     </aside>
 
-    <main class="lc-article">
+    <main class="lc-article" id="main" tabindex="-1">
 
       <!-- 1. THE FILMMAKING (the film itself plays in the opening above) -->
       <section class="lc-section" id="filmmaking">
@@ -289,7 +311,8 @@ window.LC_MEDIA = {
       </div>
 
       <p class="lc-compare-notes">
-        &#10003; included &nbsp;&middot;&nbsp; &mdash; not in the provider&rsquo;s published package.
+        <span class="lc-key"><span class="lc-key-tick" aria-hidden="true"></span>Included</span>
+        <span class="lc-key"><span class="lc-key-bar" aria-hidden="true"></span>Not in the provider&rsquo;s published package</span><br>
         Prices are taken from each provider&rsquo;s own pricing page, checked in October 2026, and can change:
         <a href="https://www.lifebookmemoirs.com/pricing" target="_blank" rel="noopener noreferrer">LifeBook Memoirs</a>,
         <a href="https://www.memoirghostwriting.com/services" target="_blank" rel="noopener noreferrer">MemoirGhostwriting.com</a>,
@@ -303,6 +326,12 @@ window.LC_MEDIA = {
 
 </div>
 
+<!-- THE FILM: opens full screen from "Watch the film" -->
+<dialog class="lc-film-dialog" id="lcFilm" aria-label="The family film">
+  <button class="lc-film-close" type="button">Close</button>
+  <video controls playsinline preload="none"></video>
+</dialog>
+
 <script>
 (function () {
   var root = document.documentElement;
@@ -311,10 +340,22 @@ window.LC_MEDIA = {
   // ─── Theme switch (off-white by default, choice remembered) ───
   var themeSwitch = document.querySelector('.theme-switch');
 
+  var themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (!themeMeta) {
+    themeMeta = document.createElement('meta');
+    themeMeta.name = 'theme-color';
+    document.head.appendChild(themeMeta);
+  }
+
   function applyTheme(theme) {
     root.setAttribute('data-lc-theme', theme);
+    themeMeta.content = theme === 'dark' ? '#1F1E1D' : '#FBFAF6';
     if (themeSwitch) themeSwitch.setAttribute('aria-checked', theme === 'dark' ? 'true' : 'false');
   }
+
+  document.addEventListener('visibilitychange', function () {
+    body.classList.toggle('lc-paused', document.hidden);
+  });
 
   var saved = null;
   try { saved = localStorage.getItem('lc-theme'); } catch (e) {}
@@ -416,7 +457,21 @@ window.LC_MEDIA = {
 
   // ─── Clips: silent, looping, and loaded only when they are about to be seen ───
   var MEDIA = window.LC_MEDIA || {};
-  var calmMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var calmMotion = reduceMQ.matches;
+  var clipWatchers = [];   // each clip, with a test for whether it should be playing now
+
+  function onReduceChange(fn) {
+    if (reduceMQ.addEventListener) reduceMQ.addEventListener('change', fn);
+    else if (reduceMQ.addListener) reduceMQ.addListener(fn);
+  }
+  onReduceChange(function () {
+    calmMotion = reduceMQ.matches;
+    clipWatchers.forEach(function (w) {
+      if (calmMotion) w.v.pause();
+      else if (w.shouldPlay()) playClip(w.v);
+    });
+  });
 
   function makeClip(link, label) {
     var v = document.createElement('video');
@@ -446,12 +501,15 @@ window.LC_MEDIA = {
     var link = MEDIA[fig.getAttribute('data-media')];
     if (!link) return;
     var v = makeClip(link, fig.getAttribute('data-alt'));
+    var inView = !('IntersectionObserver' in window);
     fig.appendChild(v);
     fig.hidden = false;
     fig.parentNode.classList.add('has-clip');
+    clipWatchers.push({ v: v, shouldPlay: function () { return inView; } });
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (entries) {
-        if (entries[0].isIntersecting) playClip(v); else v.pause();
+        inView = entries[0].isIntersecting;
+        if (inView) playClip(v); else v.pause();
       }, { threshold: 0.25 }).observe(fig);
     } else {
       playClip(v);
@@ -488,6 +546,10 @@ window.LC_MEDIA = {
       order.push(key);
     });
     if (!order.length) return;
+    order.forEach(function (k) {
+      var clip = shots[k].querySelector('video');
+      if (clip) clipWatchers.push({ v: clip, shouldPlay: function () { return near && shots[k].classList.contains('is-on'); } });
+    });
 
     var beats = [], bars = [], current = -1, leaveTimer = null, near = false, stickTop = 0, queued = false;
 
@@ -629,7 +691,6 @@ window.LC_MEDIA = {
     var first = document.getElementById('filmmaking');
     var last = document.getElementById('investment');
     var photos = Array.prototype.slice.call(document.querySelectorAll('.lc-photo'));
-    var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var waiting = false;
     function measure() {
       waiting = false;
@@ -640,7 +701,7 @@ window.LC_MEDIA = {
         var t = (window.pageYOffset - start) / (end - start);
         contentsEl.style.setProperty('--lc-progress', Math.max(0, Math.min(1, t)).toFixed(3));
       }
-      if (!calm) {
+      if (!reduceMQ.matches) {
         photos.forEach(function (ph) {
           var r = ph.getBoundingClientRect();
           if (r.bottom < 0 || r.top > vh) return;
@@ -654,22 +715,308 @@ window.LC_MEDIA = {
       requestAnimationFrame(measure);
     }, { passive: true });
     window.addEventListener('resize', measure);
+    onReduceChange(function () {
+      if (reduceMQ.matches) photos.forEach(function (ph) { ph.style.removeProperty('--par'); });
+      measure();
+    });
     measure();
   })();
 
-  // ─── Film: the thumbnail and play button give way to the player ───
-  document.querySelectorAll('.lc-film').forEach(function (film) {
-    var video = film.querySelector('video');
-    var play = film.querySelector('.lc-play');
-    if (!video || !play) return;
-    play.addEventListener('click', function () {
-      film.classList.add('is-playing');
-      video.controls = true;
-      // If the browser blocks playback, the player's own controls are already showing
-      var started = video.play();
-      if (started && started.catch) started.catch(function () {});
+  // ─── The opening: a scroll film on wide screens, a still everywhere else ───
+  // Built to the scrub standard: the film is fetched whole (behind a progress ring),
+  // the shown time eases toward the scroll position in a loop that rests, seeks never
+  // overlap, and the page writes to the DOM only when a value changes.
+  (function () {
+    var hero = document.getElementById('lcOpening');
+    if (!hero) return;
+    var still = hero.querySelector('.lc-scrub-still');
+    var video = hero.querySelector('.lc-scrub-video');
+    var ring = hero.querySelector('.lc-ring');
+    var watch = hero.querySelector('.lc-watch');
+
+    var CHAIR = 'https://assets.cdn.filesafe.space/O8TpO01I8Hm4a859zZMa/media/6acbe5a6bd6bb710ca4f72e5.png';
+    var FILM = MEDIA.heroFilm || '';
+    var FIRST = MEDIA.heroFirst || CHAIR;
+    var LAST = MEDIA.heroLast || FIRST;
+
+    // Visitors who get the still: phones, upright tablets, sideways phones and reduced motion
+    var GATES = [
+      '(max-width: 720px)',
+      '(orientation: portrait) and (max-width: 1024px)',
+      '(orientation: portrait) and (pointer: coarse)',
+      '(orientation: landscape) and (pointer: coarse) and (max-height: 560px)',
+      '(prefers-reduced-motion: reduce)'
+    ];
+    var MQLS = GATES.map(function (q) { return window.matchMedia(q); });
+
+    var bands = Array.prototype.slice.call(hero.querySelectorAll('.lc-band')).map(function (el, i, all) {
+      var r = el.getAttribute('data-band').split(',').map(Number);
+      return { el: el, a: r[0], b: r[1], first: i === 0, last: i === all.length - 1, op: -1, k: -1, off: null };
     });
-  });
+
+    var clamp = function (v, lo, hi) { return Math.min(hi, Math.max(lo, v)); };
+    var smoothstep = function (p, e0, e1) {
+      var t = clamp((p - e0) / (e1 - e0), 0, 1);
+      return t * t * (3 - 2 * t);
+    };
+
+    var scrubOn = false, started = false, ready = false, onScreen = true;
+    var target = 0, shown = 0, rafId = null, lastTick = 0;
+    var seekBusy = false, pendingTime = null;
+    var cueShown = null, lastRingAt = 0;
+
+    function setStill(url) {
+      if (still.getAttribute('data-src') === url) return;
+      still.setAttribute('data-src', url);
+      still.style.backgroundImage = "url('" + url + "')";
+    }
+
+    function runVh() { return (hero.offsetHeight - window.innerHeight) / window.innerHeight * 100; }
+
+    function heroProgress() {
+      var run = hero.offsetHeight - window.innerHeight;
+      return run > 0 ? clamp(-hero.getBoundingClientRect().top / run, 0, 1) : 0;
+    }
+
+    // Each band owns a stretch of scroll; it eases in and out over about 20vh
+    function updateBands(p) {
+      var f = Math.min(0.2, 20 / Math.max(1, runVh()));
+      bands.forEach(function (b) {
+        var op = (b.first ? 1 : smoothstep(p, b.a, b.a + f)) * (b.last ? 1 : 1 - smoothstep(p, b.b - f, b.b));
+        var k = b.first ? 1 : clamp((p - b.a) / f, 0, 1);
+        if (Math.abs(op - b.op) > 0.004) { b.op = op; b.el.style.setProperty('--op', op.toFixed(3)); }
+        if (Math.abs(k - b.k) > 0.008) { b.k = k; b.el.style.setProperty('--k', k.toFixed(3)); }
+        var off = op < 0.5;
+        if (off !== b.off) { b.off = off; b.el.classList.toggle('is-off', off); }
+      });
+      var showCue = p < 0.03;
+      if (showCue !== cueShown) { cueShown = showCue; hero.classList.toggle('is-top', showCue); }
+    }
+
+    function requestSeek(t) {
+      if (!ready || !video.duration) return;
+      if (seekBusy) { pendingTime = t; return; }
+      seekBusy = true;
+      video.currentTime = t;
+    }
+    video.addEventListener('seeked', function () {
+      seekBusy = false;
+      if (pendingTime !== null) { var t = pendingTime; pendingTime = null; requestSeek(t); }
+    });
+    video.addEventListener('error', function () {
+      seekBusy = false;
+      pendingTime = null;
+    });
+
+    function tick(now) {
+      var dt = Math.min(100, now - (lastTick || now));
+      lastTick = now;
+      shown += (target - shown) * (1 - Math.pow(1 - 0.16, dt / 16.667));
+      if (Math.abs(target - shown) < 0.0005) {
+        shown = target;
+        rafId = null;
+        lastTick = 0;
+      } else {
+        rafId = requestAnimationFrame(tick);
+      }
+      if (ready) requestSeek(shown * video.duration);
+      updateBands(shown);
+    }
+
+    function onScroll() {
+      target = heroProgress();
+      if (rafId === null && onScreen) rafId = requestAnimationFrame(tick);
+    }
+
+    function videoReady() {
+      if (ready) return;
+      ready = true;
+      requestSeek(shown * video.duration);
+      hero.classList.add('is-ready');
+    }
+
+    function failVideo() {
+      hero.classList.add('is-failed');    // the still carries the journey; captions still move
+    }
+
+    // The film is fetched whole, so seeking works on any host; the ring shows how much has arrived
+    function loadFilm() {
+      if (started) return;
+      started = true;
+      var ctrl = window.AbortController ? new AbortController() : null;
+      var watchdog = setTimeout(function () { if (ctrl) ctrl.abort(); }, 20000);
+      fetch(FILM, { priority: 'low', signal: ctrl ? ctrl.signal : undefined }).then(function (res) {
+        if (!res.ok || !res.body || !res.body.getReader) throw new Error('stream unavailable');
+        var total = Number(res.headers.get('Content-Length')) || 0;
+        var reader = res.body.getReader();
+        var chunks = [], got = 0;
+        function pump() {
+          return reader.read().then(function (r) {
+            if (r.done) return;
+            clearTimeout(watchdog);
+            watchdog = setTimeout(function () { if (ctrl) ctrl.abort(); }, 20000);
+            chunks.push(r.value);
+            got += r.value.length;
+            var now = performance.now();
+            if (total && (now - lastRingAt > 100 || got >= total)) {
+              lastRingAt = now;
+              ring.style.setProperty('--ld', Math.round(126 * (1 - Math.min(1, got / total))));
+            }
+            return pump();
+          });
+        }
+        return pump().then(function () {
+          clearTimeout(watchdog);
+          ring.style.setProperty('--ld', 0);
+          video.src = URL.createObjectURL(new Blob(chunks, { type: res.headers.get('Content-Type') || 'video/mp4' }));
+          video.load();
+        });
+      }).catch(function () {
+        // Without the whole file, let the browser stream it; GoHighLevel's host supports this too
+        clearTimeout(watchdog);
+        video.preload = 'auto';
+        video.src = FILM;
+        video.load();
+      });
+      video.addEventListener('canplay', videoReady, { once: true });
+      video.addEventListener('error', failVideo, { once: true });
+    }
+
+    function startWhenStillIsIn() {
+      if (started) return;
+      var img = new Image();
+      var go = function () { loadFilm(); };
+      img.onload = go;
+      img.onerror = go;
+      img.src = FIRST;
+      setTimeout(go, 4000);
+    }
+
+    function enableScrub() {
+      if (scrubOn) return;
+      scrubOn = true;
+      hero.classList.add('is-scrub');
+      setStill(FIRST);
+      startWhenStillIsIn();
+      bands.forEach(function (b) { b.op = -1; b.k = -1; b.off = null; });
+      cueShown = null;
+      window.addEventListener('scroll', onScroll, { passive: true });
+      target = shown = heroProgress();
+      updateBands(shown);
+      if (ready) requestSeek(shown * video.duration);
+    }
+
+    function disableScrub() {
+      if (!scrubOn) { setStill(LAST); return; }
+      scrubOn = false;
+      hero.classList.remove('is-scrub');
+      window.removeEventListener('scroll', onScroll);
+      if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+      bands.forEach(function (b) {
+        b.el.style.removeProperty('--op');
+        b.el.style.removeProperty('--k');
+        b.el.classList.remove('is-off');
+      });
+      hero.classList.remove('is-top');
+      setStill(LAST);
+    }
+
+    function applyMode() {
+      var gated = !FILM || MQLS.some(function (m) { return m.matches; });
+      if (gated) disableScrub(); else enableScrub();
+    }
+
+    MQLS.forEach(function (m) {
+      if (m.addEventListener) m.addEventListener('change', applyMode);
+      else if (m.addListener) m.addListener(applyMode);
+    });
+    window.addEventListener('resize', function () { if (scrubOn) onScroll(); });
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        onScreen = entries[0].isIntersecting;
+        if (onScreen && scrubOn) onScroll();
+      }).observe(hero);
+    }
+
+    // A keyboard visitor who reaches "Watch the film" early is brought to where it shows
+    watch.addEventListener('focus', function () {
+      if (!scrubOn) return;
+      var last = bands[bands.length - 1];
+      if (last.op > 0.5) return;
+      var run = hero.offsetHeight - window.innerHeight;
+      window.scrollTo({ top: hero.getBoundingClientRect().top + window.pageYOffset + run * 0.92, behavior: 'smooth' });
+    });
+
+    applyMode();
+  })();
+
+  // ─── The film: opens full screen, with sound, and pauses when closed ───
+  (function () {
+    var dlg = document.getElementById('lcFilm');
+    if (!dlg) return;
+    var player = dlg.querySelector('video');
+    var TRAILER = MEDIA.trailer || 'https://files.leadconnectorhq.com/file/6b183ec223d7e7372b4ccc2f/family-trailer-1.mp4';
+    function open() {
+      if (!player.getAttribute('src')) {
+        if (MEDIA.trailerPoster) player.poster = MEDIA.trailerPoster;
+        player.src = TRAILER;
+      }
+      if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+      var started = player.play();
+      if (started && started.catch) started.catch(function () {});
+    }
+    var closing = null;
+    function finish() {
+      clearTimeout(closing);
+      closing = null;
+      dlg.classList.remove('is-closing');
+      if (dlg.close) dlg.close(); else dlg.removeAttribute('open');
+    }
+    function close() {
+      if (!dlg.hasAttribute('open') || closing) return;
+      if (reduceMQ.matches) { finish(); return; }
+      dlg.classList.add('is-closing');
+      closing = setTimeout(finish, 280);
+    }
+    dlg.addEventListener('cancel', function (e) { e.preventDefault(); close(); });
+    document.querySelectorAll('[aria-controls="lcFilm"]').forEach(function (btn) {
+      btn.addEventListener('click', open);
+    });
+    dlg.querySelector('.lc-film-close').addEventListener('click', close);
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); });
+    dlg.addEventListener('close', function () { player.pause(); });
+  })();
+
+  // ─── The comparison: each tick writes itself in as the table comes into view ───
+  (function () {
+    var table = document.querySelector('.lc-compare');
+    if (!table) return;
+    var NS = 'http://www.w3.org/2000/svg';
+    Array.prototype.slice.call(table.querySelectorAll('tbody tr')).forEach(function (tr, row) {
+      Array.prototype.slice.call(tr.querySelectorAll('td.lc-yes, td.lc-no')).forEach(function (td, col) {
+        td.style.setProperty('--d', (0.1 + row * 0.09 + col * 0.05).toFixed(2) + 's');
+        if (!td.classList.contains('lc-yes')) return;
+        var svg = document.createElementNS(NS, 'svg');
+        svg.setAttribute('class', 'lc-tick');
+        svg.setAttribute('viewBox', '0 0 20 20');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.setAttribute('focusable', 'false');
+        var path = document.createElementNS(NS, 'path');
+        path.setAttribute('d', 'M4 10.5l4 4L16 6');
+        svg.appendChild(path);
+        td.appendChild(svg);
+      });
+    });
+    table.classList.add('has-ticks');
+    if (!('IntersectionObserver' in window)) { table.classList.add('in'); return; }
+    var io = new IntersectionObserver(function (entries) {
+      if (!entries[0].isIntersecting) return;
+      table.classList.add('in');
+      io.disconnect();
+    }, { threshold: 0.3 });
+    io.observe(table);
+  })();
 
   // ─── The book: turns toward the pointer or with a drag, opens on a tap ───
   document.querySelectorAll('.lc-b3d').forEach(function (wrap) {
@@ -680,7 +1027,6 @@ window.LC_MEDIA = {
     if (!stage || !book || !btn) return;
 
     var REST = -26;                       // resting turn, in degrees: cover with the page edges showing
-    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var touch = window.matchMedia('(hover: none)').matches;
     var open = false, drag = null, moved = false;
 
@@ -733,11 +1079,17 @@ window.LC_MEDIA = {
       setOpen(!open);
     });
 
-    if (still) return;
+    // With reduced motion the book holds its resting turn; this is checked live
+    onReduceChange(function () {
+      if (!reduceMQ.matches) return;
+      drag = null;
+      wrap.classList.remove('is-tracking');
+      if (!open) pose(REST, 0);
+    });
 
     // Mouse: the book turns to follow the pointer across the stage
     stage.addEventListener('pointermove', function (e) {
-      if (open || drag || e.pointerType !== 'mouse') return;
+      if (reduceMQ.matches || open || drag || e.pointerType !== 'mouse') return;
       var r = stage.getBoundingClientRect();
       var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
       wrap.classList.add('is-tracking');
@@ -751,7 +1103,7 @@ window.LC_MEDIA = {
 
     // Touch or pen: drag sideways to turn the book; it settles back when let go
     book.addEventListener('pointerdown', function (e) {
-      if (open) return;
+      if (open || reduceMQ.matches) return;
       drag = { x: e.clientX, ry: parseFloat(wrap.style.getPropertyValue('--ry')) || REST };
       moved = false;
     });
@@ -777,7 +1129,7 @@ window.LC_MEDIA = {
       var seen = false, queued = false;
       new IntersectionObserver(function (entries) { seen = entries[0].isIntersecting; }).observe(stage);
       window.addEventListener('scroll', function () {
-        if (!seen || open || drag || queued) return;
+        if (!seen || open || drag || queued || reduceMQ.matches) return;
         queued = true;
         requestAnimationFrame(function () {
           queued = false;

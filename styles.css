@@ -1,5 +1,5 @@
 /* ============================================================
-   MAPEL FIRM — Family Legacy landing page
+   MAPEL FIRM: Family Legacy landing page
    Paste this entire file into GoHighLevel:
    Page Settings → Custom CSS
    The nav rules match mapelfirm.com (Legacy-Codex styles.css).
@@ -9,6 +9,12 @@
     box-sizing: border-box;
     margin: 0;
     padding: 0;
+}
+
+/* Two easing curves for every movement on the page */
+:root {
+    --lc-ease: cubic-bezier(.2, .7, .2, 1);
+    --lc-ease-soft: cubic-bezier(.45, 0, .25, 1);
 }
 
 /* Off-white theme (default) */
@@ -60,12 +66,21 @@ body {
     background: var(--lc-bg) !important;
     color: var(--lc-text);
     overflow-x: hidden;
+    overflow-x: clip;
     width: 100%;
     transition: background-color .3s ease, color .3s ease;
 }
 
 html {
     background: var(--lc-bg);
+    overflow-x: clip;
+}
+
+/* A hidden tab stops every loop on the page */
+body.lc-paused *,
+body.lc-paused *::before,
+body.lc-paused *::after {
+    animation-play-state: paused !important;
 }
 
 /* GoHighLevel wraps the page in its own sections, rows and columns, each with
@@ -314,6 +329,62 @@ nav.is-scrolled {
     transition: background-color .3s ease, color .3s ease;
 }
 
+.lc-page {
+    position: relative;
+    isolation: isolate;
+}
+
+/* Two pools of warm light, as from the room's window and lamp, drifting very
+   slowly behind the reading column. A whisper of grain inside them keeps the
+   faint gradients from stepping into rings. Transform only, a minute or more
+   per cycle. */
+.lc-page::before,
+.lc-page::after {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    width: 72vmax;
+    height: 72vmax;
+    pointer-events: none;
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .36 0 0 0 0 .28 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+        radial-gradient(closest-side, var(--lc-glow) 0, rgba(201, 164, 112, 0) 100%);
+    -webkit-mask-image: radial-gradient(closest-side, #000 0, #000 45%, transparent 100%);
+    mask-image: radial-gradient(closest-side, #000 0, #000 45%, transparent 100%);
+}
+
+.lc-page::before {
+    --lc-glow: rgba(201, 164, 112, .1);
+    top: -20vmax;
+    left: -22vmax;
+    animation: lc-drift-a 90s var(--lc-ease-soft) -30s infinite alternate;
+}
+
+.lc-page::after {
+    --lc-glow: rgba(201, 164, 112, .07);
+    right: -24vmax;
+    bottom: -30vmax;
+    animation: lc-drift-b 124s var(--lc-ease-soft) -70s infinite alternate;
+}
+
+:root[data-lc-theme="dark"] .lc-page::before {
+    --lc-glow: rgba(214, 178, 128, .075);
+}
+
+:root[data-lc-theme="dark"] .lc-page::after {
+    --lc-glow: rgba(214, 178, 128, .05);
+}
+
+@keyframes lc-drift-a {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(14vmax, 10vmax, 0); }
+}
+
+@keyframes lc-drift-b {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-12vmax, -14vmax, 0); }
+}
+
 .lc-page a {
     color: inherit;
     text-underline-offset: 3px;
@@ -333,67 +404,156 @@ nav.is-scrolled {
 }
 
 /* ── OPENING ──
-   The film's still fills the screen with the title set over it. It is dark in
-   both themes, because it is a film frame. Pressing play runs the film here. */
-.lc-hero {
+   A scroll film. On wide screens the stage pins and the empty-chair shot plays
+   forward as the visitor scrolls, backward as they scroll up; two captions take
+   turns over it. Everywhere else (phones, upright tablets, reduced motion, or no
+   film link yet) it is a still of the same room with both captions on it. The
+   stage is dark in both themes, because it is a film frame. */
+.lc-scrub {
+    --lc-film-ink: #F6F2EA;
+    --lc-scrim: 14, 12, 10;
+    --tshadow: 0 1px 2px rgba(14, 12, 10, .95), 0 3px 12px rgba(14, 12, 10, .78), 0 10px 44px rgba(14, 12, 10, .8);
     position: relative;
+    color: var(--lc-film-ink);
+}
+
+.lc-scrub-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
     height: min(100vh, max(56.25vw, 34rem));
     height: min(100svh, max(56.25vw, 34rem));
+    padding: 0 var(--pad-x) clamp(2.25rem, 5vw, 4.5rem);
     overflow: hidden;
-    background: #0E0D0C;
-    color: #F6F2EA;
+    background: #1A1714;
 }
 
-.lc-hero video {
+.lc-scrub-still,
+.lc-scrub-video {
     position: absolute;
     inset: 0;
+    width: 100%;
+    height: 100%;
 }
 
-/* Darkens the lower half so the title reads on any still */
-.lc-hero::after {
+.lc-scrub-still {
+    background: #1A1714 center / cover no-repeat;
+}
+
+.lc-scrub-video {
+    display: none;
+    object-fit: cover;
+    opacity: 0;
+    transform: translateZ(0);
+    transition: opacity .6s var(--lc-ease);
+}
+
+/* Layer one of the legibility system: always on, so no frame is ever raw behind
+   the words. A soft vignette, deeper at the bottom left where the captions sit,
+   and a touch at the top so the nav edge stays calm. */
+.lc-scrub-scrim {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        linear-gradient(to top, rgba(var(--lc-scrim), .72) 0, rgba(var(--lc-scrim), .3) 34%, rgba(var(--lc-scrim), 0) 58%),
+        linear-gradient(to right, rgba(var(--lc-scrim), .38) 0, rgba(var(--lc-scrim), 0) 55%),
+        linear-gradient(to bottom, rgba(var(--lc-scrim), .32) 0, rgba(var(--lc-scrim), 0) 20%),
+        radial-gradient(ellipse 120% 90% at 58% 45%, rgba(var(--lc-scrim), 0) 45%, rgba(var(--lc-scrim), .38) 100%);
+}
+
+/* In the still both captions show at once and stand taller, so the shade
+   from the bottom reaches higher */
+.lc-scrub:not(.is-scrub) .lc-scrub-scrim {
+    background:
+        linear-gradient(to top, rgba(var(--lc-scrim), .8) 0, rgba(var(--lc-scrim), .56) 40%, rgba(var(--lc-scrim), .22) 68%, rgba(var(--lc-scrim), 0) 86%),
+        linear-gradient(to right, rgba(var(--lc-scrim), .42) 0, rgba(var(--lc-scrim), 0) 62%),
+        linear-gradient(to bottom, rgba(var(--lc-scrim), .32) 0, rgba(var(--lc-scrim), 0) 20%);
+}
+
+/* A phone held sideways has little height: the stack of captions tightens so
+   it stays clear of the nav, and the whole still takes one more even layer of
+   shade, because the captions reach the window light near the top */
+@media (max-height: 500px) {
+    .lc-scrub .lc-title {
+        font-size: clamp(2.75rem, min(9.5vw, 15vh), 10.5rem);
+    }
+
+    .lc-scrub .lc-meta {
+        margin-bottom: .5rem;
+    }
+
+    .lc-scrub:not(.is-scrub) .lc-band + .lc-band {
+        margin-top: 1rem;
+    }
+
+    .lc-scrub:not(.is-scrub) .lc-watch-disc {
+        width: 3.25rem;
+        height: 3.25rem;
+    }
+
+    .lc-scrub:not(.is-scrub) .lc-watch-disc > span {
+        border-width: .55rem 0 .55rem .9rem;
+    }
+
+    .lc-scrub:not(.is-scrub) .lc-scrub-scrim {
+        background:
+            linear-gradient(rgba(var(--lc-scrim), .3), rgba(var(--lc-scrim), .3)),
+            linear-gradient(to top, rgba(var(--lc-scrim), .8) 0, rgba(var(--lc-scrim), .56) 40%, rgba(var(--lc-scrim), .22) 68%, rgba(var(--lc-scrim), 0) 86%),
+            linear-gradient(to right, rgba(var(--lc-scrim), .42) 0, rgba(var(--lc-scrim), 0) 62%);
+    }
+}
+
+/* Captions: in the still they stack at the bottom left */
+.lc-band {
+    position: relative;
+    z-index: 2;
+    max-width: 52rem;
+    text-shadow: var(--tshadow);
+}
+
+.lc-band + .lc-band {
+    margin-top: 1.75rem;
+}
+
+/* Layer two: each caption carries its own soft dimming, which rides the
+   caption's opacity, so the room darkens only while its words are on */
+.lc-band::before {
     content: "";
     position: absolute;
-    inset: 0;
-    background:
-        linear-gradient(to top, rgba(10,9,8,.82) 0, rgba(10,9,8,.35) 38%, rgba(10,9,8,0) 62%),
-        linear-gradient(to bottom, rgba(10,9,8,.35) 0, rgba(10,9,8,0) 22%);
+    inset: -55% -30% -45% -22%;
+    z-index: -1;
     pointer-events: none;
-    transition: opacity .5s ease;
+    background: radial-gradient(ellipse closest-side at 42% 55%, rgba(var(--lc-scrim), .55) 0, rgba(var(--lc-scrim), .34) 50%, rgba(var(--lc-scrim), 0) 100%);
+    opacity: calc(.4 + .6 * var(--k, 1));
 }
 
-.lc-hero-text {
-    position: absolute;
-    z-index: 2;
-    left: var(--pad-x);
-    right: var(--pad-x);
-    bottom: clamp(2.25rem, 5vw, 4.5rem);
-    pointer-events: none;
-    transition: opacity .5s ease;
-}
-
-.lc-hero .lc-meta {
+.lc-scrub .lc-meta {
     margin: 0 0 1rem;
-    color: rgba(246, 242, 234, .82);
+    color: rgba(246, 242, 234, .86);
     font-family: 'Source Serif 4', Georgia, serif;
     font-size: clamp(1rem, .5vw + .9rem, 1.25rem);
 }
 
-.lc-hero .lc-title {
+.lc-scrub .lc-title {
     max-width: 8ch;
     margin: 0;
-    color: #F6F2EA;
+    color: var(--lc-film-ink);
     font-size: clamp(3.75rem, 9.5vw, 10.5rem);
+    font-size: clamp(3.75rem, min(9.5vw, 17vh), 10.5rem);
     line-height: .92;
     letter-spacing: -.02em;
 }
 
-/* One entrance, on load: the two lines rise into place */
-.lc-hero .lc-meta,
-.lc-hero .lc-title {
-    animation: lc-rise 1.1s cubic-bezier(.2, .7, .2, 1) both;
+/* One entrance, on load: the two lines rise into place. This is the only motion
+   the opening plays by itself; everything after it follows the scroll. */
+.lc-band-title .lc-meta,
+.lc-band-title .lc-title {
+    animation: lc-rise 1.1s var(--lc-ease) both;
 }
 
-.lc-hero .lc-title {
+.lc-band-title .lc-title {
     animation-delay: .12s;
 }
 
@@ -402,40 +562,293 @@ nav.is-scrolled {
     to { opacity: 1; transform: none; }
 }
 
-/* Play sits bottom right, with its label beside it */
-.lc-hero .lc-play {
-    z-index: 3;
-    top: auto;
-    left: auto;
-    right: var(--pad-x);
-    bottom: clamp(2.25rem, 5vw, 4.5rem);
-    transform: none;
+/* Watch the film: a pale disc with the play mark, and the words beside it */
+.lc-watch {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.1rem;
+    min-height: 44px;
+    padding: 0 .5rem 0 0;
+    border: 0;
+    background: none;
+    color: var(--lc-film-ink);
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: clamp(1.15rem, .6vw + 1rem, 1.5rem);
+    text-shadow: inherit;
+    cursor: pointer;
 }
 
-.lc-hero .lc-play:hover {
+.lc-watch-disc {
+    position: relative;
+    flex: none;
+    width: 4.25rem;
+    height: 4.25rem;
+    border-radius: 50%;
+    background: rgba(251, 250, 246, .94);
+    box-shadow: 0 6px 28px rgba(var(--lc-scrim), .35);
+    transition: transform .45s var(--lc-ease), background-color .3s ease;
+}
+
+.lc-watch-disc > span {
+    position: absolute;
+    top: 50%;
+    left: 54%;
+    border-style: solid;
+    border-width: .7rem 0 .7rem 1.15rem;
+    border-color: transparent transparent transparent #1F1E1D;
+    transform: translate(-50%, -50%);
+}
+
+.lc-watch-label {
+    border-bottom: 1px solid rgba(246, 242, 234, .45);
+    padding-bottom: .1rem;
+    transition: border-color .3s ease;
+}
+
+.lc-watch:hover .lc-watch-disc {
+    background: #FBFAF6;
     transform: scale(1.06);
 }
 
-.lc-hero .lc-play em {
+.lc-watch:hover .lc-watch-label {
+    border-color: rgba(246, 242, 234, .95);
+}
+
+.lc-watch:focus-visible {
+    outline: 2px solid var(--lc-film-ink);
+    outline-offset: 6px;
+    border-radius: 3rem;
+}
+
+/* The loading ring and the scroll cue only exist while the film plays on scroll */
+.lc-ring,
+.lc-scrub-cue {
+    display: none;
+}
+
+/* ── The scroll film (wide screens with a film link; JS adds .is-scrub) ── */
+.lc-scrub.is-scrub {
+    height: 400vh;
+}
+
+.lc-scrub.is-scrub .lc-scrub-stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding: 0;
+}
+
+.lc-scrub.is-scrub .lc-scrub-video {
+    display: block;
+}
+
+.lc-scrub.is-ready .lc-scrub-video {
+    opacity: 1;
+}
+
+.lc-scrub.is-failed .lc-scrub-video {
+    display: none;
+}
+
+/* Both captions share one spot at the bottom left and take turns, each one
+   faded by the script through --op; --k is how far it has settled */
+.lc-scrub.is-scrub .lc-band {
     position: absolute;
-    top: 50%;
-    right: calc(100% + 1.1rem);
+    left: var(--pad-x);
+    right: var(--pad-x);
+    bottom: clamp(2.75rem, 8vh, 6rem);
+    margin: 0;
+    opacity: var(--op, 1);
+    will-change: opacity, transform;
+}
+
+/* A caption that is out stays in the page for screen readers and the keyboard,
+   but cannot be clicked while it is invisible */
+.lc-scrub.is-scrub .lc-band.is-off {
+    pointer-events: none;
+}
+
+/* The title leaves the way the camera moves: it swells a little and fades,
+   as if the camera were passing it */
+.lc-scrub.is-scrub .lc-band-title {
+    transform-origin: 0 100%;
+    transform: scale(calc(1 + (1 - var(--op, 1)) * .07));
+}
+
+/* Watch the film arrives with the camera: it comes forward from a little
+   further back and settles as the room comes to rest */
+.lc-scrub.is-scrub .lc-band-watch {
+    transform-origin: 0 100%;
+    transform: translateY(calc((1 - var(--k, 1)) * 1.5rem)) scale(calc(.88 + .12 * var(--k, 1)));
+}
+
+.lc-ring {
+    position: absolute;
+    right: var(--pad-x);
+    bottom: clamp(2.75rem, 8vh, 6rem);
+    z-index: 3;
+    width: 2.25rem;
+    height: 2.25rem;
+    color: rgba(246, 242, 234, .85);
+    opacity: 0;
+    transform: rotate(-90deg);
+    transition: opacity .6s var(--lc-ease);
+}
+
+.lc-scrub.is-scrub:not(.is-ready):not(.is-failed) .lc-ring {
+    display: block;
+    opacity: 1;
+}
+
+/* A thin line at the bottom centre, with a light running down it: scroll */
+.lc-scrub.is-scrub .lc-scrub-cue {
+    display: block;
+    position: absolute;
+    left: 50%;
+    bottom: 1.5rem;
+    z-index: 3;
+    width: 1px;
+    height: 3.25rem;
+    overflow: hidden;
+    background: rgba(246, 242, 234, .28);
+    opacity: 0;
+    transition: opacity .6s var(--lc-ease);
+}
+
+.lc-scrub.is-scrub.is-top .lc-scrub-cue {
+    opacity: 1;
+}
+
+.lc-scrub-cue::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 40%;
+    background: var(--lc-film-ink);
+    animation: lc-cue 2.4s var(--lc-ease) -.6s infinite;
+}
+
+@keyframes lc-cue {
+    from { transform: translateY(-100%); }
+    to { transform: translateY(250%); }
+}
+
+@media (max-height: 560px) {
+    .lc-scrub.is-scrub .lc-scrub-cue {
+        display: none;
+    }
+}
+
+/* ── The film player ── */
+.lc-film-dialog {
+    width: min(92vw, calc((100vh - 11rem) * 16 / 9));
+    max-width: none;
+    max-height: none;
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: #000;
+    color: #F6F2EA;
+    overflow: visible;
+}
+
+.lc-film-dialog[open] {
+    animation: lc-dialog-in .5s var(--lc-ease) both;
+}
+
+.lc-film-dialog::backdrop {
+    background: rgba(12, 11, 10, .96);
+}
+
+.lc-film-dialog[open]::backdrop {
+    animation: lc-fade-in .4s ease both;
+}
+
+.lc-film-dialog.is-closing {
+    animation: lc-dialog-out .28s ease both;
+}
+
+.lc-film-dialog.is-closing::backdrop {
+    animation: lc-fade-out .28s ease both;
+}
+
+.lc-film-dialog video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000;
+}
+
+.lc-film-close {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + .5rem);
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 .25rem;
+    border: 0;
+    background: none;
     color: #F6F2EA;
     font-family: 'Source Serif 4', Georgia, serif;
     font-size: 1rem;
-    font-style: normal;
-    white-space: nowrap;
-    transform: translateY(-50%);
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
 }
 
-.lc-hero.is-playing {
-    height: min(100vh, 56.25vw);
-    height: min(100svh, 56.25vw);
+.lc-film-close:focus-visible {
+    outline: 2px solid #F6F2EA;
+    outline-offset: 3px;
 }
 
-.lc-hero.is-playing::after,
-.lc-hero.is-playing .lc-hero-text {
-    opacity: 0;
+@keyframes lc-dialog-in {
+    from { opacity: 0; transform: translateY(1rem) scale(.98); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes lc-dialog-out {
+    from { opacity: 1; transform: none; }
+    to { opacity: 0; transform: scale(.985); }
+}
+
+@keyframes lc-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes lc-fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+/* ── SKIP LINK ── */
+.lc-skip {
+    position: fixed;
+    top: .75rem;
+    left: .75rem;
+    z-index: 300;
+    padding: .875rem 1.1rem;
+    background: var(--lc-text);
+    color: var(--lc-bg);
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 1rem;
+    line-height: 1;
+    text-decoration: none;
+    transform: translateY(-180%);
+    transition: transform .3s var(--lc-ease);
+}
+
+.lc-skip:focus {
+    transform: none;
+    outline: 2px solid var(--lc-bg);
+    outline-offset: -5px;
+}
+
+.lc-article:focus {
+    outline: none;
 }
 
 /* ── CONTENTS SIDEBAR ── */
@@ -767,47 +1180,6 @@ nav.is-scrolled {
     margin-bottom: 2.75rem;
 }
 
-/* Round play button laid over the film's thumbnail */
-.lc-play {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 5rem;
-    height: 5rem;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: rgba(251, 250, 246, .92);
-    box-shadow: 0 4px 24px rgba(0, 0, 0, .25);
-    transform: translate(-50%, -50%);
-    cursor: pointer;
-    transition: transform .2s ease, background-color .2s ease;
-}
-
-.lc-play span {
-    position: absolute;
-    top: 50%;
-    left: 55%;
-    border-style: solid;
-    border-width: .85rem 0 .85rem 1.4rem;
-    border-color: transparent transparent transparent #1F1E1D;
-    transform: translate(-50%, -50%);
-}
-
-.lc-play:hover {
-    transform: translate(-50%, -50%) scale(1.06);
-    background: #FBFAF6;
-}
-
-.lc-play:focus-visible {
-    outline: 2px solid #FBFAF6;
-    outline-offset: 4px;
-}
-
-.lc-film.is-playing .lc-play {
-    display: none;
-}
-
 /* ── PORTRAIT CAROUSEL ── */
 .lc-carousel {
     margin: 0 0 1.75rem;
@@ -830,25 +1202,6 @@ nav.is-scrolled {
     margin: 0;
     aspect-ratio: 16 / 9;
     scroll-snap-align: start;
-}
-
-/* The Filmmaking video sits in its 16:9 frame; a film of another shape is
-   shown whole on black, as a player would */
-.lc-film {
-    overflow: hidden;
-    background: #000;
-}
-
-/* The thumbnail fills the frame; once playing, the film is shown whole */
-.lc-film video {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.lc-film.is-playing video {
-    object-fit: contain;
 }
 
 /* ── THE BOOK, AS AN OBJECT ──
@@ -1317,28 +1670,86 @@ nav.is-scrolled {
     font-size: 1.25em;
 }
 
-/* Ticks and dashes drawn over a screen-reader label */
+/* Ticks and bars drawn over a label that screen readers read. Without the
+   script the tick is two borders; with it, a drawn line that writes itself in
+   as the table comes into view, row by row. */
 .lc-compare td.lc-yes,
 .lc-compare td.lc-no {
     color: transparent;
     font-size: 0;
+    line-height: 1.8rem;
 }
 
 .lc-compare td.lc-yes::after,
-.lc-compare td.lc-no::after {
-    font-size: 1.1rem;
-    line-height: 1;
+.lc-key-tick {
+    content: "";
+    display: inline-block;
+    width: .42rem;
+    height: .8rem;
+    border: solid var(--lc-text);
+    border-width: 0 2px 2px 0;
+    vertical-align: middle;
+    transform: translateY(-.15rem) rotate(45deg);
+    transition: border-color .3s ease;
 }
 
-.lc-compare td.lc-yes::after {
-    content: "\2713";
-    color: var(--lc-text);
-    font-weight: 700;
+.lc-compare td.lc-no::after,
+.lc-key-bar {
+    content: "";
+    display: inline-block;
+    width: .9rem;
+    height: 2px;
+    background: var(--lc-faint);
+    vertical-align: middle;
+    transform-origin: 0 50%;
+    transition: transform .5s var(--lc-ease) var(--d, 0s), background-color .3s ease;
 }
 
-.lc-compare td.lc-no::after {
-    content: "\2014";
-    color: var(--lc-faint);
+.lc-compare-notes .lc-key {
+    display: inline-block;
+    margin-right: 1.5rem;
+    white-space: nowrap;
+}
+
+.lc-compare-notes .lc-key-tick {
+    margin: 0 .75rem 0 .3rem;
+    transform: translateY(-.2rem) rotate(45deg);
+}
+
+.lc-compare-notes .lc-key-bar {
+    margin-right: .6rem;
+    transform: none;
+}
+
+.lc-compare.has-ticks td.lc-yes::after {
+    content: none;
+}
+
+.lc-tick {
+    display: inline-block;
+    width: 1.2rem;
+    height: 1.2rem;
+    vertical-align: middle;
+    overflow: visible;
+}
+
+.lc-tick path {
+    fill: none;
+    stroke: var(--lc-text);
+    stroke-width: 2;
+    stroke-linecap: square;
+    stroke-linejoin: miter;
+    stroke-dasharray: 20;
+    stroke-dashoffset: 20;
+    transition: stroke-dashoffset .7s var(--lc-ease) var(--d, 0s), stroke .3s ease;
+}
+
+.lc-compare.has-ticks:not(.in) td.lc-no::after {
+    transform: scaleX(0);
+}
+
+.lc-compare.in .lc-tick path {
+    stroke-dashoffset: 0;
 }
 
 .lc-pricing-head > .lc-compare-notes {
@@ -1866,15 +2277,6 @@ nav.is-scrolled {
         padding-top: 3.5rem;
     }
 
-    .lc-hero .lc-play em {
-        display: none;
-    }
-
-    .lc-hero .lc-play {
-        width: 4rem;
-        height: 4rem;
-    }
-
     .lc-contents {
         display: none;
     }
@@ -1959,7 +2361,7 @@ nav.is-scrolled {
     }
 }
 
-/* Touch devices — remove :hover dependencies that cause sticky states */
+/* Touch devices: remove :hover dependencies that cause sticky states */
 @media (hover: none) {
     .nav-links a:hover {
         opacity: 1;
@@ -1971,6 +2373,40 @@ nav.is-scrolled {
     }
 }
 
+/* Fingers: the small controls get an invisible target of at least 44px around
+   them, without moving anything */
+@media (pointer: coarse) {
+    .nav-logo,
+    .lc-b3d-toggle {
+        position: relative;
+    }
+
+    .nav-logo::after,
+    .theme-switch::after,
+    .nav-toggle::after,
+    .lc-b3d-toggle::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 100%;
+        height: 100%;
+        min-width: 44px;
+        min-height: 44px;
+        transform: translate(-50%, -50%);
+    }
+}
+
+/* The still of the room keeps the chair in view on narrow and upright screens */
+@media (max-width: 720px), (orientation: portrait) and (max-width: 1024px) {
+    .lc-scrub-still {
+        background-position: 66% 50%;
+    }
+}
+
+/* Reduced motion: nothing moves by itself, and everything that would have drawn
+   or risen in is shown finished. The opening is a still (the script reads the
+   same preference, live). */
 @media (prefers-reduced-motion: reduce) {
     html {
         scroll-behavior: auto;
@@ -1978,6 +2414,20 @@ nav.is-scrolled {
 
     *, *::before, *::after {
         transition: none !important;
+        transition-delay: 0s !important;
         animation: none !important;
+    }
+
+    .lc-tick path {
+        stroke-dashoffset: 0 !important;
+    }
+
+    .lc-compare.has-ticks td.lc-no::after {
+        transform: none !important;
+    }
+
+    .lc-page::before,
+    .lc-page::after {
+        transform: none;
     }
 }
