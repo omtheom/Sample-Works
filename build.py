@@ -1,33 +1,64 @@
-"""Rebuild the local previews from the GHL paste-in blocks.
+"""Build the GoHighLevel blocks and their local previews.
 
-  custom-block.html  -> index.html            (the landing page)
-  reading-block.html -> writing-sample.html   (the writing sample page)
+  styles.css          -> the <style id="lc-styles"> line inside both blocks
+  custom-block.html   -> index.html            (preview of the landing page, /sample)
+  reading-block.html  -> writing-sample.html   (preview of the writing sample, /writing-sample)
 
-Run after editing either block:  python3 build.py
+Each block carries its own styles, so one paste per page is all GoHighLevel needs.
+The previews are the same blocks inside a plain page, so they are safe to paste too:
+on the live site the media links come from LC_MEDIA, and only a copy opened from this
+folder on your own computer fills empty lines from media/ (see "Media links" in the block).
+
+Run after editing any of the three files:  python3 build.py
 """
 import re
 from pathlib import Path
 
 here = Path(__file__).parent
 
-# On the live site the pages link by path; the previews link to each other's files.
-LINKS = {
-    'href="/writing-sample': 'href="writing-sample.html',
-}
 
-# The previews play the copies in media/; the live page plays the links pasted
-# into LC_MEDIA. Only lines left empty in the block are filled for the preview.
-PREVIEW_MEDIA = {
-    "heroFilm": "media/hero-scroll-film.mp4",
-    "heroFirst": "media/hero-first-frame.jpg",
-    "heroLast": "media/hero-last-frame.jpg",
-    "softbox": "media/06-crew-softbox.mp4",
-    "operator": "media/07-camera-operator.mp4",
-    "focus": "media/08-focus-ring.mp4",
-    "carRide": "media/09-car-ride.mp4",
-    "interview": "media/05-interview.jpg",
-    "archiving": "media/10-archiving.mp4",
-}
+def compact_css(css):
+    """Comments out and whitespace squeezed. Strings (font names, the grain texture) stay as written."""
+    parts, i, n = [], 0, len(css)
+    plain = []
+
+    def flush():
+        if plain:
+            s = re.sub(r'\s+', ' ', ''.join(plain))
+            parts.append(re.sub(r'\s*([{};,])\s*', r'\1', s))
+            plain.clear()
+
+    while i < n:
+        c = css[i]
+        if c in '"\'':
+            flush()
+            j = i + 1
+            while j < n and css[j] != c:
+                j += 2 if css[j] == '\\' else 1
+            parts.append(css[i:j + 1])
+            i = j + 1
+        elif css.startswith('/*', i):
+            j = css.find('*/', i + 2)
+            i = n if j < 0 else j + 2
+            plain.append(' ')
+        else:
+            plain.append(c)
+            i += 1
+    flush()
+    return ''.join(parts).strip()
+
+
+css = compact_css((here / 'styles.css').read_text())
+assert '</style' not in css.lower()
+STYLE = re.compile(r'(<style id="lc-styles">)(.*?)(</style>)', re.S)
+for name in ('custom-block.html', 'reading-block.html'):
+    path = here / name
+    text = path.read_text()
+    new, count = STYLE.subn(lambda m: m.group(1) + css + m.group(3), text)
+    assert count == 1, f'{name}: expected one <style id="lc-styles"> line, found {count}'
+    if new != text:
+        path.write_text(new)
+    print(f'{name}: styles written ({len(css):,} characters of CSS, {len(new.encode()):,} bytes in all)')
 
 PAGES = [
     ("custom-block.html", "index.html", "Family Legacy | Mapel Firm",
@@ -38,10 +69,6 @@ PAGES = [
 
 for src, out, title, description in PAGES:
     block = (here / src).read_text()
-    for live, preview in LINKS.items():
-        block = block.replace(live, preview)
-    for key, path in PREVIEW_MEDIA.items():
-        block = re.sub(r'(\b' + key + r':\s*)""', lambda m: m.group(1) + '"' + path + '"', block, count=1)
     page = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -49,10 +76,9 @@ for src, out, title, description in PAGES:
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>{title}</title>
 <meta name="description" content="{description}">
-<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<!-- Generated from {src} by build.py. Edit that file, not this one. -->
+<!-- Preview of {src}, made by build.py. The block inside is unchanged, so this file works pasted into GoHighLevel too. -->
 {block}</body>
 </html>
 """

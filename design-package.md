@@ -99,7 +99,7 @@ Built to the skill's scrub standard:
 - Bands ease in and out over about 20vh; the first band starts fully visible, the last stays.
 - Legibility: a scrim over the whole film, a soft shade behind each band that deepens as the band arrives, and a three-step text shadow. Worst single pixel behind the words: 5.18:1 on desktop sizes, 4.59:1 on an upright iPad, 5.67:1 on a sideways phone, against a floor of 3.5:1.
 - Five static gates, live (the page switches when they change): width up to 720px; portrait up to 1024px wide; portrait touch screens; sideways touch screens up to 560px tall; reduced motion.
-- Complete without video: if the film never loads, the still stays, the words still move with scroll, and the player still opens.
+- Complete without video: if the film link fails at the top of the page, the opening becomes the still version; if it fails once the visitor is scrolling, the still stays and the words still move with scroll. A frame that doesn't load falls back to the empty-chair photo, and the player still opens.
 - The film: 1920x1080, H.264 at CRF 20 with a keyframe every 8 frames for clean seeking, no audio, index at the front. 11.7 MB as generated, 5.3 MB as encoded.
 
 **Deviations, on purpose:**

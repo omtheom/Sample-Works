@@ -391,11 +391,12 @@ nav.is-scrolled {
     text-decoration-thickness: 1px;
 }
 
-/* Sidebar | reading column | gutter */
+/* Sidebar | reading column | gutter. The sidebar is wide enough to keep every
+   part name on one line */
 .lc-layout,
 .lc-pricing-head {
     display: grid;
-    grid-template-columns: minmax(13rem, 1fr) minmax(0, 62rem) minmax(1.5rem, 1fr);
+    grid-template-columns: minmax(15.5rem, 1fr) minmax(0, 62rem) minmax(1.5rem, 1fr);
     column-gap: 3rem;
 }
 
@@ -2136,7 +2137,7 @@ nav.is-scrolled {
     right: 0;
     z-index: 100;
     display: grid;
-    grid-template-columns: minmax(13rem, 1fr) minmax(0, 40rem) minmax(1.5rem, 1fr);
+    grid-template-columns: minmax(15.5rem, 1fr) minmax(0, 40rem) minmax(1.5rem, 1fr);
     column-gap: 3rem;
     align-items: center;
     height: 5rem;
@@ -2159,7 +2160,7 @@ nav.is-scrolled {
 }
 
 .lc-essay .lc-layout {
-    grid-template-columns: minmax(13rem, 1fr) minmax(0, 40rem) minmax(1.5rem, 1fr);
+    grid-template-columns: minmax(15.5rem, 1fr) minmax(0, 40rem) minmax(1.5rem, 1fr);
     padding-top: 9rem;
     padding-bottom: 9rem;
 }
